@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum de Memórias: Sítio do Picapau Amarelo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Special+Elite&family=Gochi+Hand&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --book-cover: #5d4037;
+            --page-bg: #f4ece1;
+            --ink: #2c3e50;
+            --accent: #c0392b;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            background-image: url('https://www.transparenttextures.com/patterns/dark-wood.png');
+            font-family: 'Special Elite', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            color: white;
+        }
+
+        /* Área de Controlo Superior - Fica sempre por cima de tudo */
+        .controls-top {
+            position: sticky;
+            top: 10px;
+            z-index: 99999;
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-btn {
+            background: var(--accent);
+            color: white;
+            font-family: 'Bangers', cursive;
+            border: 3px solid white;
+            padding: 12px 25px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: #e67e22;
+        }
+
+        .nav-btn:disabled {
+            background: #7f8c8d;
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Livro */
+        .book-wrapper {
+            perspective: 2000px;
+            padding-bottom: 50px;
+        }
+
+        .book {
+            width: 350px;
+            height: 500px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .page {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-origin: left;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d;
+            background: var(--page-bg);
+            border: 1px solid rgba(0,0,0,0.2);
+            pointer-events: none; /* Só os botões controlam o livro */
+        }
+
+        .page-content {
+            position: absolute;
+            inset: 0;
+            padding: 25px;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            box-shadow: inset 3px 0 15px rgba(0,0,0,0.1);
+        }
+
+        .flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Capa */
+        .cover {
+            background: var(--book-cover) !important;
+            color: #e1cbb1;
+            text-align: center;
+            justify-content: center;
+            border: 8px double #4e342e;
+        }
+
+        /* Scrapbook Elements */
+        .sticker {
+            width: 140px;
+            height: 140px;
+            background: white;
+            padding: 8px;
+            border: 1px solid #ddd;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.2);
+            transform: rotate(-3deg);
+            margin: 15px auto;
+            position: relative;
+        }
+
+        .tape {
+            position: absolute;
+            width: 50px;
+            height: 20px;
+            background: rgba(211, 184, 114, 0.6);
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(2deg);
+        }
+
+        .comic-panel {
+            border: 3px solid var(--ink);
+            margin-top: 15px;
+            padding: 12px;
+            background: white;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+            color: var(--ink);
+        }
+
+        .handwritten {
+            font-family: 'Gochi Hand', cursive;
+            font-size: 18px;
+            line-height: 1.2;
+        }
+
+        .chapter-badge {
+            font-family: 'Bangers', cursive;
+            background: var(--accent);
+            color: white;
+            padding: 4px 10px;
+            display: inline-block;
+            transform: skew(-10deg);
+            margin-bottom: 10px;
+        }
+
+        svg { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
+    <!-- CONTROLOS NO TOPO PARA FACILITAR O ACESSO -->
+    <div class="controls-top">
+        <button class="nav-btn" id="prevBtn" onclick="goPrev()" disabled> ANTERIOR </button>
+        <button class="nav-btn" id="nextBtn" onclick="goNext()"> PRÓXIMA </button>
+    </div>
+
+    <div class="book-wrapper">
+        <div class="book" id="book">
+            <!-- Capa (Sempre fixa no HTML) -->
+            <div class="page cover" id="page-0" style="z-index: 100;">
+                <div class="page-content cover">
+                    <h1 class="font-['Permanent+Marker'] text-3xl mb-2">MEMÓRIAS DO SÍTIO</h1>
+                    <p class="text-base opacity-80">Crónicas de um certo Saci-Pererê</p>
+                    <div class="mt-8 text-6xl">🌪️</div>
+                    <p class="mt-10 font-bold italic text-xs">Pedrinho & Narizinho</p>
+                    <p class="mt-4 text-[10px] uppercase tracking-widest opacity-50">Clique em Próxima para abrir</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const storyData = [
+            { char: "Dona Benta", title: "O Alerta da Vovó", text: "Estava eu aqui, lendo as histórias da Grécia Antiga... quando de repente, um pé de vento entrou pela sala! Minha cesta de costura sumiu!", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="25" fill="#f3d3b6"/><rect x="35" y="65" width="30" height="40" fill="#4a69bd"/></svg>` },
+            { char: "Pedrinho", title: "O Plano de Caça", text: "Não tem erro, vovó! Isso é coisa do Saci. Já peguei meu bodoque. Vou cercá-lo pelo Norte!", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="25" fill="#f3d3b6"/><path d="M25 40 Q50 10 75 40" fill="#e67e22"/><rect x="35" y="65" width="30" height="40" fill="#2980b9"/></svg>` },
+            { char: "Narizinho", title: "Nós e Travessuras", text: "O Saci deu um nó na crina do pangaré que ninguém desata. Ele fugiu rindo em direção ao riacho!", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="25" fill="#f3d3b6"/><path d="M25 40 Q50 10 75 40" fill="#c0392b"/><circle cx="50" cy="40" r="28" fill="none" stroke="#c0392b" stroke-width="5" stroke-dasharray="10 5"/></svg>` },
+            { char: "Visconde", title: "Ciência do Vento", text: "Analisei a pressão do redemoinho. 40 nós por hora! O elemento perturbador seguiu para a cozinha.", svg: `<svg viewBox="0 0 100 100"><rect x="40" y="30" width="20" height="50" rx="5" fill="#2ecc71"/><path d="M30 30 L70 30 L50 10 Z" fill="#27ae60"/></svg>` },
+            { char: "Tia Nastácia", title: "A Garrafa", text: "Aqui está a peneira benzida e a garrafa com a rolha de cruz. É só jogar no meio do redemoinho!", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="25" fill="#5d4037"/><rect x="35" y="65" width="30" height="40" fill="#f1c40f"/></svg>` },
+            { char: "O Saci", title: "Fim da Linha", text: "Ihihihi! Me pegaram. Devolvo tudo e solto os cavalos. Mas fiquem de olho, que um dia eu escapo!", svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="22" fill="#3d2b1f"/><path d="M30 30 L70 10 L60 40 Z" fill="#e74c3c"/></svg>` }
+        ];
+
+        const book = document.getElementById('book');
+        let currentIdx = 0;
+        const totalPages = storyData.length + 1;
+
+        // Criar as páginas
+        function setup() {
+            storyData.forEach((data, i) => {
+                const pageNum = i + 1;
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'page';
+                pageDiv.id = `page-${pageNum}`;
+                pageDiv.style.zIndex = 100 - pageNum;
+
+                pageDiv.innerHTML = `
+                    <div class="page-content">
+                        <div class="chapter-badge">Capítulo ${pageNum}</div>
+                        <h2 class="font-['Permanent+Marker'] text-xl mb-1 text-slate-800">${data.title}</h2>
+                        <div class="sticker"><div class="tape"></div>${data.svg}</div>
+                        <div class="comic-panel"><p class="handwritten">"${data.text}"</p></div>
+                        <div class="mt-4 text-right text-[10px] opacity-30 text-slate-500">pág. ${pageNum}</div>
+                    </div>
+                `;
+                book.appendChild(pageDiv);
+            });
+        }
+
+        function goNext() {
+            if (currentIdx < totalPages - 1) {
+                const page = document.getElementById(`page-${currentIdx}`);
+                page.classList.add('flipped');
+                
+                // Reduz o z-index após virar para não tapar as próximas
+                setTimeout(() => {
+                    page.style.zIndex = currentIdx;
+                }, 400);
+
+                currentIdx++;
+                updateUI();
+            }
+        }
+
+        function goPrev() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                const page = document.getElementById(`page-${currentIdx}`);
+                page.classList.remove('flipped');
+                
+                // Restaura o z-index alto para ficar por cima novamente
+                page.style.zIndex = 100 - currentIdx;
+                
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('prevBtn').disabled = (currentIdx === 0);
+            document.getElementById('nextBtn').disabled = (currentIdx === totalPages - 1);
+        }
+
+        window.onload = setup;
+    </script>
+</body>
+</html>
